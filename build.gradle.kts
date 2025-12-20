@@ -31,7 +31,7 @@ signing {
 }
 
 mavenPublishing {
-    coordinates("io.github.rodwan-bakkar", "shared-kernel", version.toString())
+    coordinates("io.github.rodwan-bakkar", "sharedkernel", version.toString())
 
     pom {
         name.set("Shared Kernel")
