@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.rodwan"
-version = "0.1.0"
+version = "0.1.1"
 
 repositories {
     mavenCentral()
@@ -34,7 +34,7 @@ signing {
 }
 
 mavenPublishing {
-    coordinates("io.github.rodwan-bakkar", "sharedkernel", version.toString())
+    coordinates("io.github.rodwan-bakkar", "shared-kernel", version.toString())
 
     pom {
         name.set("Shared Kernel")
