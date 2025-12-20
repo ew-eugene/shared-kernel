@@ -57,6 +57,6 @@ Consumer services uses this dependency by adding the following to `build.gradle.
 
 ```
 dependencies {
-    implementation("io.github.rodwan-bakkar:shared-kernel:0.1.0")
+    implementation("io.github.rodwan-bakkar:shared-kernel:0.1.1")
 }
 ```
