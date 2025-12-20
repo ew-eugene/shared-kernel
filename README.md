@@ -1,1 +1,62 @@
-# shared-kernel
+# Shared Kernel
+
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.x-purple.svg)](https://kotlinlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
+The **Shared Kernel** is a core library used across the microservices ecosystem (e.g., `order-service`, 
+`shipping-service`) to maintain consistency for shared domain concepts and to prevent code duplication and ensure
+a "Ubiquitous Language" across bounded contexts, this library houses:
+
+* **Value Objects:** like `Money`, `Address`, and `CustomerId`.
+* **Domain Events:** Base classes or shared event definitions.
+
+### Local Development
+
+When developing features that affect multiple services, use `mavenLocal()` to test changes immediately without waiting
+for a remote sync.
+
+**To publish locally:**
+
+```bash
+./gradlew clean publishToMavenLocal
+```
+
+In other services, the `repositories` block is configured as
+```
+repositories {
+    mavenLocal()    // 1st Priority
+    mavenCentral()  // 2nd Priority
+}
+```
+Gradle searches `mavenLocal()` first. If a dependency exists there, it will take precedence over the dependency found
+on the internet.
+
+### Publishing to Maven Central
+
+The library is published to Maven Central via github workflow using a
+[gradle plugin](https://github.com/vanniktech/gradle-maven-publish-plugin) to achieve this task. You can check the
+[documentation](https://vanniktech.github.io/gradle-maven-publish-plugin/central/) for detailed explanation on how to
+publish to Maven Central.
+
+### Versioning Policy
+
+Follow Semantic Versioning ([SemVer](https://semver.org/)):
+
+- **MAJOR**: Breaking changes (e.g., package renaming).
+- **MINOR**: New features/Value Objects (Backward compatible).
+- **PATCH**: Bug fixes or internal optimizations.
+
+**SNAPSHOTS**: Use the `-SNAPSHOT` suffix (e.g., `0.1.1-SNAPSHOT`) during development to allow overwriting the local
+JAR in `mavenLocal()` without constantly incrementing the version. This is helpful because Maven Central and local
+release repositories do not allow overwriting or "re-publishing" the same version number once it has been released;
+snapshots are the only mutable version type in the Maven ecosystem.
+
+### Usage in Consumer Services
+
+Consumer services uses this dependency by adding the following to `build.gradle.kts`:
+
+```
+dependencies {
+    implementation("io.github.rodwan-bakkar:shared-kernel:0.1.0")
+}
+```

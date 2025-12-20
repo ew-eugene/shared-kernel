@@ -1,5 +1,5 @@
 plugins {
-    kotlin("jvm") version "2.1.0"
+    kotlin("jvm") version "2.2.21"
     id("java-library")
     id("com.vanniktech.maven.publish") version "0.35.0"
 }
