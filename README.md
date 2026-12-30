@@ -38,6 +38,12 @@ The library is published to Maven Central via github workflow using a
 [documentation](https://vanniktech.github.io/gradle-maven-publish-plugin/central/) for detailed explanation on how to
 publish to Maven Central.
 
+### Publishing through JitPack
+
+[JitPack](https://jitpack.io) builds this repository from GitHub the first time a consumer asks for a commit, so there is
+nothing to upload and no tag or release to create. `jitpack.yml` selects JDK 21 for that build. The build log of a commit
+is at `https://jitpack.io/com/github/ew-eugene/shared-kernel/<commit>/build.log`.
+
 ### Versioning Policy
 
 Follow Semantic Versioning ([SemVer](https://semver.org/)):
@@ -56,7 +62,15 @@ snapshots are the only mutable version type in the Maven ecosystem.
 Consumer services uses this dependency by adding the following to `build.gradle.kts`:
 
 ```
+repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
+}
+
 dependencies {
-    implementation("io.github.rodwan-bakkar:shared-kernel:0.1.1")
+    implementation("com.github.ew-eugene:shared-kernel:<commit>")
 }
 ```
+
+Replace `<commit>` with the full hash of a commit on `main`. Always pin an exact commit, never a branch such as
+`main-SNAPSHOT`, so that a build cannot change without a change in the consumer. To upgrade, change the hash.
