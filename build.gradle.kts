@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "com.rodwan"
-version = "0.1.1"
+version = "0.2.0"
 
 repositories {
     mavenCentral()
@@ -17,6 +17,7 @@ dependencies {
     implementation("com.fasterxml.jackson.module:jackson-module-kotlin:2.20.1")
 
     testImplementation("org.jetbrains.kotlin:kotlin-test-junit5")
+    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.20.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -31,6 +32,11 @@ signing {
             useInMemoryPgpKeys(it, signingPassphrase)
         }
     }
+}
+
+// JitPack and local builds have no signing key, and signAllPublications would otherwise fail publishToMavenLocal.
+tasks.withType<Sign>().configureEach {
+    enabled = !(project.findProperty("signingInMemoryKey") as? String).isNullOrEmpty()
 }
 
 mavenPublishing {
@@ -74,6 +80,11 @@ sourceSets {
     main {
         kotlin {
             setSrcDirs(listOf("lib/src/main/kotlin"))
+        }
+    }
+    test {
+        kotlin {
+            setSrcDirs(listOf("lib/src/test/kotlin"))
         }
     }
 }

@@ -21,15 +21,26 @@ for a remote sync.
 ./gradlew clean publishToMavenLocal
 ```
 
-In other services, the `repositories` block is configured as
+This installs the library as `io.github.rodwan-bakkar:shared-kernel:<version>`, where `<version>` is the one in
+`build.gradle.kts`. That is a different name from the JitPack dependency services normally use (see
+[Usage in Consumer Services](#usage-in-consumer-services)), so a service keeps using the pinned JitPack commit until you
+replace that dependency. While testing a local change, use this in the service's `build.gradle.kts`:
+
 ```
 repositories {
     mavenLocal()    // 1st Priority
     mavenCentral()  // 2nd Priority
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    // Replaces com.github.ew-eugene:shared-kernel:<commit> while testing locally
+    implementation("io.github.rodwan-bakkar:shared-kernel:<version>")
 }
 ```
-Gradle searches `mavenLocal()` first. If a dependency exists there, it will take precedence over the dependency found
-on the internet.
+
+Gradle searches `mavenLocal()` first, so it takes the local copy even if the same version exists on the internet. Restore
+the JitPack dependency before committing the service.
 
 ### Publishing to Maven Central
 
@@ -37,6 +48,12 @@ The library is published to Maven Central via github workflow using a
 [gradle plugin](https://github.com/vanniktech/gradle-maven-publish-plugin) to achieve this task. You can check the
 [documentation](https://vanniktech.github.io/gradle-maven-publish-plugin/central/) for detailed explanation on how to
 publish to Maven Central.
+
+### Publishing through JitPack
+
+[JitPack](https://jitpack.io) builds this repository from GitHub the first time a consumer asks for a commit, so there is
+nothing to upload and no tag or release to create. `jitpack.yml` selects JDK 21 for that build. The build log of a commit
+is at `https://jitpack.io/com/github/ew-eugene/shared-kernel/<commit>/build.log`.
 
 ### Versioning Policy
 
@@ -56,7 +73,15 @@ snapshots are the only mutable version type in the Maven ecosystem.
 Consumer services uses this dependency by adding the following to `build.gradle.kts`:
 
 ```
+repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
+}
+
 dependencies {
-    implementation("io.github.rodwan-bakkar:shared-kernel:0.1.1")
+    implementation("com.github.ew-eugene:shared-kernel:<commit>")
 }
 ```
+
+Replace `<commit>` with the full hash of a commit on `main`. Always pin an exact commit, never a branch such as
+`main-SNAPSHOT`, so that a build cannot change without a change in the consumer. To upgrade, change the hash.
