@@ -21,15 +21,26 @@ for a remote sync.
 ./gradlew clean publishToMavenLocal
 ```
 
-In other services, the `repositories` block is configured as
+This installs the library as `io.github.rodwan-bakkar:shared-kernel:<version>`, where `<version>` is the one in
+`build.gradle.kts`. That is a different name from the JitPack dependency services normally use (see
+[Usage in Consumer Services](#usage-in-consumer-services)), so a service keeps using the pinned JitPack commit until you
+replace that dependency. While testing a local change, use this in the service's `build.gradle.kts`:
+
 ```
 repositories {
     mavenLocal()    // 1st Priority
     mavenCentral()  // 2nd Priority
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    // Replaces com.github.ew-eugene:shared-kernel:<commit> while testing locally
+    implementation("io.github.rodwan-bakkar:shared-kernel:<version>")
 }
 ```
-Gradle searches `mavenLocal()` first. If a dependency exists there, it will take precedence over the dependency found
-on the internet.
+
+Gradle searches `mavenLocal()` first, so it takes the local copy even if the same version exists on the internet. Restore
+the JitPack dependency before committing the service.
 
 ### Publishing to Maven Central
 
